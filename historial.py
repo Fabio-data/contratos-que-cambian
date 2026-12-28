@@ -26,7 +26,7 @@ def crear_tablas(spark):
     """)
     spark.sql("""
         create or replace view resumen as
-        select year(firma) as anio,
+        select year(firma) as `año`,
             count(*) as contratos,
             count_if(dias_adicionados between 1 and 3650) as con_dias_adicionados,
             percentile(dias_adicionados, 0.5) filter (where dias_adicionados between 1 and 3650) as mediana_dias,
@@ -105,4 +105,4 @@ if __name__ == "__main__":
     spark = SparkSession.builder.getOrCreate()
     spark.sql(f"use {esquema}")
     actualizar(spark, carpeta)
-    spark.table("resumen").orderBy("anio").show()
+    spark.table("resumen").orderBy("año").show()
