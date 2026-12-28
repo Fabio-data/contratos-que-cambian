@@ -1,0 +1,34 @@
+name: diario
+
+on:
+  schedule:
+    - cron: "37 7 * * *"
+      timezone: America/Bogota
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: diario
+
+env:
+  DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+  DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
+jobs:
+  contratos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: databricks/setup-cli@29d6ef6fff8633171b332ddf59dcf0989cb3c42f # v1.33.0
+      - name: Descargar la foto del día
+        run: |
+          for espera in 300 300 0; do uv run --no-dev python ingesta.py && exit; sleep $espera; done
+          exit 1
+      - name: Subirla a Databricks y actualizar el historial
+        run: |
+          databricks bundle deploy
+          databricks fs cp fotos dbfs:/Volumes/workspace/secop/fotos --recursive --overwrite
+          databricks bundle run historial

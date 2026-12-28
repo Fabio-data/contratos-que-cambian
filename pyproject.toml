@@ -1,0 +1,12 @@
+[project]
+name = "contratos-que-cambian"
+version = "0.1.0"
+requires-python = "==3.12.*"
+dependencies = ["duckdb>=2.0.1"]
+
+[dependency-groups]
+dev = ["delta-spark>=4.5.0", "pyspark>=4.3.0", "pytest>=9.2.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["pruebas"]
