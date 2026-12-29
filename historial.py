@@ -97,7 +97,11 @@ def actualizar(spark, carpeta):
         leer_foto(spark, foto)
         revisar_foto(spark, foto.stem)
         guardar_cambios(spark, foto.stem)
-        print(f"Foto del {foto.stem} guardada")
+        guardados = spark.table("historial").where(f"desde = '{foto.stem}'").count()
+        cambios = spark.table("cambios").where(f"fecha = '{foto.stem}'").count()
+        print(
+            f"Foto del {foto.stem}: {guardados - cambios} nuevos y {cambios} con cambios"
+        )
 
 
 if __name__ == "__main__":

@@ -28,16 +28,16 @@ def consulta(formato, **parametros):
 
 
 def tomar_foto(con, carpeta):
-    [(fecha,)] = con.execute(
+    [(fecha, total)] = con.execute(
         """
-        select (to_timestamp(rowsUpdatedAt) at time zone 'America/Bogota')::date
-        from read_json(?, columns = {rowsUpdatedAt: 'BIGINT'}, maximum_object_size = 100000000)
+        select (fecha at time zone 'America/Bogota')::date, n
+        from read_json(?, columns = {fecha: 'TIMESTAMPTZ', n: 'BIGINT'})
         """,
-        [f"{PORTAL}/api/views/{CONJUNTO}.json"],
-    ).fetchall()
-    [(total,)] = con.execute(
-        "select n from read_json(?, columns = {n: 'BIGINT'})",
-        [consulta("json", select="count(*) as n", where=DONDE)],
+        [
+            consulta(
+                "json", select="max(:updated_at) as fecha,count(*) as n", where=DONDE
+            )
+        ],
     ).fetchall()
 
     con.execute(

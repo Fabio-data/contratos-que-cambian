@@ -54,7 +54,7 @@ def versiones(spark):
     ]
 
 
-def test_solo_guarda_los_contratos_que_cambian(spark, fotos):
+def test_solo_guarda_los_contratos_que_cambian(spark, fotos, capsys):
     fotos("2026-12-26", {"id_contrato": "A"}, {"id_contrato": "B"})
     fotos(
         "2026-12-27",
@@ -68,6 +68,7 @@ def test_solo_guarda_los_contratos_que_cambian(spark, fotos):
         ("B", "Modificado", 30, "2026-12-27", None),
         ("C", "En ejecución", 0, "2026-12-27", None),
     ]
+    assert "Foto del 2026-12-27: 1 nuevos y 1 con cambios" in capsys.readouterr().out
     [cambio] = spark.table("cambios").collect()
     assert (cambio.id_contrato, cambio.dias_antes, cambio.dias_despues) == ("B", 0, 30)
 
