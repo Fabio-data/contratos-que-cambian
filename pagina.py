@@ -38,11 +38,10 @@ CERRADOS = {"Cerrado", "terminado"}
 VISIBLES = 12
 MAX_CAMBIOS = 60
 FAVICON = (
-    "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'>"
-    "<rect width='16' height='16' rx='3' fill='%230d1317'/>"
-    "<rect x='3' y='9' width='2.6' height='4' rx='.6' fill='%236b7d89'/>"
-    "<rect x='6.7' y='7' width='2.6' height='6' rx='.6' fill='%236b7d89'/>"
-    "<rect x='10.4' y='3' width='2.6' height='10' rx='.6' fill='%23f3a640'/></svg>"
+    "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>"
+    "<rect width='32' height='32' fill='%23d9e2df'/>"
+    "<path fill='%233a4442' d='M5 21h6v6H5zM13 21h6v6h-6zM21 21h6v6h-6zM5 13h6v6H5zM13 13h6v6h-6z'/>"
+    "<path fill='%23f25c0d' d='M20.6 6.2l5.8-1.6 1.6 5.8-5.8 1.6z'/></svg>"
 )
 
 
@@ -94,12 +93,43 @@ def mas_plazo(c):
     ) or ((c["dias_despues"] or 0) > (c["dias_antes"] or 0))
 
 
+def cubos(marcados, ancho, fondo, alto):
+    caras = {(m, cara): "" for m in (True, False) for cara in "tid"}
+    orden = sorted(
+        ((x, y, z) for x in range(ancho) for y in range(fondo) for z in range(alto)),
+        key=lambda c: (-c[2], -c[0] - c[1], c[0]),
+    )
+
+    def punto(x, y, z):
+        return f"{(x - y + fondo) * 10} {(x + y) * 5 + (alto - z) * 11}"
+
+    for i, (x, y, z) in enumerate(orden):
+        visibles = {
+            "t": (z == alto - 1, [(0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)]),
+            "i": (y == fondo - 1, [(0, 1, 1), (1, 1, 1), (1, 1, 0), (0, 1, 0)]),
+            "d": (x == ancho - 1, [(1, 1, 1), (1, 0, 1), (1, 0, 0), (1, 1, 0)]),
+        }
+        for cara, (visible, esquinas) in visibles.items():
+            if visible:
+                puntos = "L".join(punto(x + a, y + b, z + c) for a, b, c in esquinas)
+                caras[i < marcados, cara] += f"M{puntos}z"
+    grupos = "".join(
+        f"<g{' class=n' if m else ''}>"
+        + "".join(f'<path class="{c}" d="{caras[m, c]}"/>' for c in "tid")
+        + "</g>"
+        for m in (False, True)
+    )
+    return (
+        f'<svg class="cubos" viewBox="0 0 {(ancho + fondo) * 10} {(ancho + fondo) * 5 + alto * 11}"'
+        f' aria-hidden="true">{grupos}</svg>'
+    )
+
+
 def barras_por_año(trimestres):
-    techo = -(-max(pct(t["con_dias"], t["contratos"]) for t in trimestres) // 10) * 10
     return "".join(
         f"<li{' class=ultima' if t is trimestres[-1] else ''}>"
         f"<b>{coma(p)} %</b>"
-        f'<i style="height:{100 * p / techo:.1f}%"></i>'
+        f"{cubos(round(p), 5, 2, 10)}"
         f"<span>{t['año']}</span></li>"
         for t in trimestres
         for p in [pct(t["con_dias"], t["contratos"])]
@@ -205,7 +235,7 @@ def construir(datos, salida):
     )
 
     hero = "".join(
-        f'<li{" class=ultima" if t is trimestres[-1] else ""}><span class="h-nombre">Firmados en {t["año"]}</span>'
+        f'<li{" class=ultima" if t is trimestres[-1] else ""}>{cubos(round(tasas[t["año"]]), 5, 5, 4)}<span class="h-nombre">Firmados en {t["año"]}</span>'
         f"<b>{coma(tasas[t['año']])} %</b>"
         f"<p>{num(t['con_dias'])} de {num(t['contratos'])} contratos</p></li>"
         for t in trimestres[-3:]
@@ -238,7 +268,7 @@ def construir(datos, salida):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contratos que cambian</title>
 <meta name="description" content="{descripcion}">
-<meta name="theme-color" content="#0d1317">
+<meta name="theme-color" content="#d9e2df">
 <link rel="canonical" href="{SITIO}">
 <link rel="icon" href="{FAVICON}">
 <meta property="og:type" content="website">
@@ -252,13 +282,14 @@ def construir(datos, salida):
 <meta property="og:image:alt" content="Contratos que cambian: porcentaje de contratos de Antioquia con días añadidos, por año de firma.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fuentes/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fuentes/anybody.woff2" as="font" type="font/woff2" crossorigin>
 <style>{css}</style>
 <script>document.documentElement.classList.add("js")</script>
 </head>
-<body>
+<body data-tono="palido">
 <a class="skip" href="#contenido">Saltar al informe</a>
 <header class="wrap top">
-<a class="brand" href="{PORTAFOLIO}">fabio<span>.refinery</span></a>
+<a class="brand" href="{PORTAFOLIO}">Fabio Marulanda</a>
 <nav aria-label="Enlaces del informe">
 <a href="#metodo">Método</a>
 <a href="cambios.csv" download>CSV</a>
@@ -267,8 +298,8 @@ def construir(datos, salida):
 </header>
 <main id="contenido">
 <section class="wrap hero" aria-labelledby="titulo">
+<h1 id="titulo">Contratos que <span class="ancha">cambian</span></h1>
 <div>
-<h1 id="titulo">Contratos que cambian</h1>
 <p class="respuesta">¿Cuánto cambia un contrato público después de firmarse? De los que Antioquia firmó de enero a marzo de {ultimo}, <strong>el {coma(tasas[ultimo])} %</strong> ya tiene días añadidos.</p>
 </div>
 <ol class="cifras" aria-label="Contratos con días añadidos, por año de firma">{hero}</ol>
@@ -280,10 +311,10 @@ def construir(datos, salida):
 <p>Hasta 2024, los contratos con días añadidos nunca llegaron al 10 %. Comparo siempre los firmados de enero a marzo. Los más viejos han tenido más tiempo para prorrogarse y, aun así, tienen menos días añadidos.</p>
 </div>
 <ol class="barras" aria-label="Porcentaje de contratos con días añadidos, por año de firma">{barras_por_año(trimestres)}</ol>
-<p class="nota">Contratos de Antioquia en SECOP II, según la foto del {fecha(datos["foto"])}. No cuento {num(datos["con_dias_imposibles"])} contratos con días añadidos negativos o de más de diez años, porque parecen errores de registro.</p>
+<p class="nota">Cada torre representa 100 contratos de ese año; en naranja, los que tienen días añadidos, redondeados al entero. Contratos de Antioquia en SECOP II, según la foto del {fecha(datos["foto"])}. No cuento {num(datos["con_dias_imposibles"])} contratos con días añadidos negativos o de más de diez años, porque parecen errores de registro.</p>
 </section>
 
-<section class="wrap bloque" aria-labelledby="t-causa">
+<section class="wrap bloque" data-tono="tinta" aria-labelledby="t-causa">
 <div class="cabeza">
 <h2 id="t-causa">Las elecciones no bastan para explicarlo</h2>
 <p>Antes de unas elecciones presidenciales, la <a href="{CIRCULAR}">Ley de Garantías</a> restringe la contratación directa, y las entidades firman mucho en enero. Pasó en 2022 y en 2026, pero solo en 2026 se añadieron tantos días.</p>
@@ -317,7 +348,7 @@ def construir(datos, salida):
 <p class="nota">De mayor a menor número de contratos en {ultimo}. Los nombres aparecen como están en SECOP II.</p>
 </section>
 
-<section class="wrap bloque" aria-labelledby="t-cambios">
+<section class="wrap bloque" data-tono="azul" aria-labelledby="t-cambios">
 <div class="cabeza">
 <h2 id="t-cambios">Lo último que cambió</h2>
 <p>En la foto del {fecha(dia)} cambiaron <strong>{num(len(del_dia))} contratos</strong> ya firmados: {", ".join(f"{num(n)} {texto}" for n, texto in conteos)}. Un contrato puede estar en varios grupos o en ninguno.{recorte}</p>
@@ -329,7 +360,7 @@ def construir(datos, salida):
 </div>
 </section>
 
-<section class="wrap bloque" id="metodo" aria-labelledby="t-metodo">
+<section class="wrap bloque" id="metodo" data-tono="ambar" aria-labelledby="t-metodo">
 <div class="cabeza"><h2 id="t-metodo">Cómo lo sigo</h2></div>
 <div class="metodo">
 <div>
@@ -345,7 +376,7 @@ def construir(datos, salida):
 </div>
 </section>
 </main>
-<footer class="wrap pie">
+<footer class="wrap pie" data-tono="tinta">
 <p>Datos de Colombia Compra Eficiente en datos.gov.co, procesados por mí. <a href="cambios.csv" download>El CSV</a> se comparte con licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>.</p>
 <p>Lo hizo <a href="{PORTAFOLIO}">Fabio Marulanda</a>, que también mide <a href="{OBSERVATORIO}">si los datos abiertos se actualizan</a> y <a href="{HOMICIDIOS}">si las cifras de homicidios coinciden</a>.</p>
 </footer>
