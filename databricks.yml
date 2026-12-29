@@ -16,6 +16,10 @@ resources:
       catalog_name: workspace
       schema_name: ${resources.schemas.secop.name}
       name: fotos
+    pagina:
+      catalog_name: workspace
+      schema_name: ${resources.schemas.secop.name}
+      name: pagina
 
   jobs:
     historial:
@@ -30,4 +34,7 @@ resources:
           environment_key: base
           spark_python_task:
             python_file: historial.py
-            parameters: [/Volumes/workspace/secop/fotos, workspace.secop]
+            parameters:
+              - /Volumes/workspace/secop/fotos
+              - /Volumes/workspace/secop/pagina
+              - workspace.secop

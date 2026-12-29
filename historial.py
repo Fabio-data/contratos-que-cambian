@@ -1,3 +1,4 @@
+import json
 import sys
 from pathlib import Path
 
@@ -16,8 +17,9 @@ def crear_tablas(spark):
     """)
     spark.sql("""
         create or replace view cambios as
-        select d.id_contrato, d.entidad, d.tipo, d.desde as fecha,
+        select d.id_contrato, d.entidad, d.tipo, a.firma, d.desde as fecha,
             a.estado as estado_antes, d.estado as estado_despues,
+            a.inicio as inicio_antes, d.inicio as inicio_despues,
             a.fin as fin_antes, d.fin as fin_despues,
             a.valor as valor_antes, d.valor as valor_despues,
             a.dias_adicionados as dias_antes, d.dias_adicionados as dias_despues
@@ -104,9 +106,69 @@ def actualizar(spark, carpeta):
         )
 
 
+def exportar(spark, fecha, destino):
+    vigentes = "historial where hasta is null and firma is not null"
+    con_dias = "count_if(dias_adicionados between 1 and 3650)"
+
+    def filas(consulta):
+        return [f.asDict() for f in spark.sql(consulta).collect()]
+
+    trimestres = filas(f"""
+        select year(firma) as `año`, count(*) as contratos, {con_dias} as con_dias
+        from {vigentes} and month(firma) <= 3 and year(firma) >= 2019
+            and make_date(year(firma), 4, 1) <= date '{fecha}'
+        group by year(firma) order by year(firma)
+    """)
+    ultimo = trimestres[-1]["año"] if trimestres else 0
+    [totales] = filas("""
+        select count(*) as contratos,
+            count_if(dias_adicionados not between 0 and 3650) as con_dias_imposibles
+        from historial where hasta is null
+    """)
+    [primera] = spark.sql("select string(min(desde)) from historial").first()
+    datos = totales | {
+        "foto": fecha,
+        "desde": primera,
+        "trimestres": trimestres,
+        "eneros": filas(f"""
+            select year(firma) as `año`, count(*) as contratos, {con_dias} as con_dias
+            from {vigentes} and month(firma) = 1 and year(firma) in (2022, 2026)
+            group by year(firma) order by year(firma)
+        """),
+        "entidades": filas(f"""
+            select * from (
+                select entidad,
+                    count_if(year(firma) = {ultimo} - 2) as contratos_antes,
+                    {con_dias} filter (where year(firma) = {ultimo} - 2) as con_dias_antes,
+                    count_if(year(firma) = {ultimo}) as contratos,
+                    {con_dias} filter (where year(firma) = {ultimo}) as con_dias
+                from {vigentes} and month(firma) <= 3
+                group by entidad
+            )
+            where contratos_antes >= 50 and contratos >= 50
+            order by contratos desc, entidad
+        """),
+        "dias": filas(
+            """
+            select fecha, count(*) as cambios from cambios
+            where firma is not null group by fecha order by fecha
+            """
+        ),
+        "cambios": filas(f"""
+            select * from cambios
+            where firma is not null and fecha > date '{fecha}' - interval 30 days
+            order by fecha desc, id_contrato
+        """),
+    }
+    Path(destino, "pagina.json").write_text(
+        json.dumps(datos, default=str, ensure_ascii=False), encoding="utf-8"
+    )
+
+
 if __name__ == "__main__":
-    carpeta, esquema = sys.argv[1:]
+    carpeta, destino, esquema = sys.argv[1:]
     spark = SparkSession.builder.getOrCreate()
     spark.sql(f"use {esquema}")
     actualizar(spark, carpeta)
+    exportar(spark, max(Path(carpeta).glob("*.parquet")).stem, destino)
     spark.table("resumen").orderBy("año").show()

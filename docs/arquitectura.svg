@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 190" width="1000" height="190" role="img" aria-labelledby="titulo desc">
+  <title id="titulo">Cómo se sigue cada contrato</title>
+  <desc id="desc">GitHub Actions descarga cada día la foto de SECOP II con ingesta.py y la sube a Databricks. Allí historial.py la compara con PySpark y guarda las versiones en Delta Lake. Con el resumen, pagina.py arma la página de GitHub Pages.</desc>
+  <defs>
+    <style>
+      .n { font: 600 14px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; fill: #eef1e8; text-anchor: middle; }
+      .s { font: 10.5px ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; fill: #a9b3ad; text-anchor: middle; }
+      .t { font: 10px ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace; letter-spacing: .08em; text-anchor: middle; }
+    </style>
+    <marker id="flecha" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#a9b3ad"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#0d1317"/>
+  <rect x="24" y="72" width="152" height="72" rx="6" fill="rgba(238,241,232,0.04)" stroke="#a9b3ad"/>
+  <text class="t" x="100" y="60" fill="#8e9a93">DATOS.GOV.CO</text>
+  <text class="n" x="100" y="104">SECOP II</text>
+  <text class="s" x="100" y="124">API de Socrata</text>
+  <path d="M 176,108 H 212" fill="none" stroke="#a9b3ad" stroke-width="1.2" marker-end="url(#flecha)"/>
+  <rect x="214" y="72" width="164" height="72" rx="6" fill="rgba(238,241,232,0.04)" stroke="#a9b3ad"/>
+  <text class="t" x="296" y="60" fill="#8e9a93">GITHUB ACTIONS</text>
+  <text class="n" x="296" y="104">Foto del día</text>
+  <text class="s" x="296" y="124">ingesta.py</text>
+  <path d="M 378,108 H 414" fill="none" stroke="#a9b3ad" stroke-width="1.2" marker-end="url(#flecha)"/>
+  <rect x="416" y="72" width="176" height="72" rx="6" fill="rgba(243,166,64,0.10)" stroke="#f3a640"/>
+  <text class="t" x="504" y="60" fill="#f3a640">DATABRICKS</text>
+  <text class="n" x="504" y="104">Compara y guarda</text>
+  <text class="s" x="504" y="124">historial.py · MERGE</text>
+  <path d="M 592,108 H 628" fill="none" stroke="#a9b3ad" stroke-width="1.2" marker-end="url(#flecha)"/>
+  <rect x="630" y="72" width="152" height="72" rx="6" fill="rgba(238,241,232,0.04)" stroke="#a9b3ad"/>
+  <text class="t" x="706" y="60" fill="#8e9a93">DELTA LAKE</text>
+  <text class="n" x="706" y="104">Cada versión</text>
+  <text class="s" x="706" y="124">historial (SCD2)</text>
+  <path d="M 782,108 H 818" fill="none" stroke="#a9b3ad" stroke-width="1.2" marker-end="url(#flecha)"/>
+  <rect x="820" y="72" width="156" height="72" rx="6" fill="rgba(238,241,232,0.04)" stroke="#a9b3ad"/>
+  <text class="t" x="898" y="60" fill="#8e9a93">GITHUB PAGES</text>
+  <text class="n" x="898" y="104">La página</text>
+  <text class="s" x="898" y="124">pagina.py</text>
+  <text class="s" x="500" y="172">Cada día, sin servidores propios y por US$0</text>
+</svg>

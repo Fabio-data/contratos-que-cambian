@@ -1,8 +1,10 @@
+import json
+
 import pytest
 from delta import configure_spark_with_delta_pip
 from pyspark.sql import SparkSession
 
-from historial import actualizar
+from historial import actualizar, exportar
 from ingesta import COLUMNAS
 
 
@@ -107,3 +109,40 @@ def test_el_resumen_aparta_los_dias_imposibles(spark, fotos):
     )
     [fila] = spark.table("resumen").collect()
     assert tuple(fila) == (2026, 3, 1, 20.0, 1)
+
+
+def test_exporta_lo_que_necesita_la_pagina(spark, fotos, tmp_path):
+    viejos = [
+        {"id_contrato": f"V{i}", "nombre_entidad": "E", "fecha_de_firma": "2024-02-01"}
+        for i in range(50)
+    ]
+    nuevos = [{"id_contrato": f"N{i}", "nombre_entidad": "E"} for i in range(50)]
+    fuera = [
+        {"id_contrato": "abril", "fecha_de_firma": "2026-04-01"},
+        {"id_contrato": "incompleto", "fecha_de_firma": "2027-01-02"},
+        {"id_contrato": "sin firma", "fecha_de_firma": None},
+    ]
+    fotos("2026-12-26", *viejos, *nuevos, *fuera)
+    nuevos[0]["dias_adicionados"] = "30"
+    nuevos[1]["dias_adicionados"] = "730546"
+    fuera[2]["estado_contrato"] = "Aprobado"
+    fotos("2027-01-05", *viejos, *nuevos, *fuera)
+    exportar(spark, "2027-01-05", tmp_path)
+    datos = json.loads((tmp_path / "pagina.json").read_text(encoding="utf-8"))
+    assert datos["trimestres"] == [
+        {"año": 2024, "contratos": 50, "con_dias": 0},
+        {"año": 2026, "contratos": 50, "con_dias": 1},
+    ]
+    assert datos["entidades"] == [
+        {
+            "entidad": "E",
+            "contratos_antes": 50,
+            "con_dias_antes": 0,
+            "contratos": 50,
+            "con_dias": 1,
+        }
+    ]
+    assert (datos["contratos"], datos["con_dias_imposibles"]) == (103, 1)
+    assert (datos["foto"], datos["desde"]) == ("2027-01-05", "2026-12-26")
+    assert datos["dias"] == [{"fecha": "2027-01-05", "cambios": 2}]
+    assert [c["dias_despues"] for c in datos["cambios"]] == [30, 730546]

@@ -8,6 +8,8 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
   group: diario
@@ -19,6 +21,9 @@ env:
 jobs:
   contratos:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -32,3 +37,13 @@ jobs:
           databricks bundle deploy
           databricks fs cp fotos dbfs:/Volumes/workspace/secop/fotos --recursive --overwrite
           databricks bundle run historial
+      - name: Generar la página
+        run: |
+          mkdir -p datos
+          databricks fs cp dbfs:/Volumes/workspace/secop/pagina/pagina.json datos/pagina.json --overwrite
+          uv run --no-dev python pagina.py
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: sitio
+      - id: publicar
+        uses: actions/deploy-pages@v5
