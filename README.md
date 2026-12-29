@@ -7,9 +7,9 @@
 
 ## Lo que encontré
 
-Cifras de la foto del 27 de diciembre de 2026, con 542.217 contratos.
+Cifras de la foto del 28 de diciembre de 2026, con 542.225 contratos.
 
-- **Uno de cada cuatro contratos firmados en 2026 ya tiene días añadidos:** 27.914 de 111.640. En los de 2024 fueron 6.389 de 85.595 (7,5 %). Todavía no sé si se prorroga más o si ahora se registra mejor.
+- **Más de un tercio de los contratos firmados de enero a marzo de 2026 ya tiene días añadidos:** el 36,2 % de 52.081. En los mismos meses de 2025 fue el 14,8 % y en los de 2024, el 5,9 %. Comparo los mismos meses porque un contrato reciente ha tenido menos tiempo para prorrogarse. Todavía no sé si se prorroga más o si ahora se registra mejor.
 - **La mitad de los contratos de 2026 con días añadidos sumó 35 días o más.**
 - **Hay 12 contratos con días añadidos imposibles,** como 730.546. Quedan en el historial, pero no entran en esas cuentas.
 
